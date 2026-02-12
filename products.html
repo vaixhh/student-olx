@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Marketplace | Student OLX</title>
+  <link rel="stylesheet" href="./css/style.css">
+
+</head>
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+  <div class="logo">Student OLX</div>
+  <div class="nav-right">
+    <a href="dashboard.html">My Dashboard</a>
+    <a href="addProduct.html">Add Product</a>
+    <a href="wishlist.html">My Wishlist</a>
+  </div>
+</div>
+
+<!-- SEARCH BAR -->
+<div class="search-box">
+  <input type="text" id="searchInput" placeholder="Search by category">
+  <button onclick="filterProducts()">Search</button>
+</div>
+
+<!-- PRODUCTS GRID -->
+<div class="grid" id="products"></div>
+
+<script>
+let allProducts = [];
+
+// Load products
+async function loadProducts() {
+  const res = await fetch("http://localhost:5000/products");
+  allProducts = await res.json();
+  displayProducts(allProducts);
+}
+
+// Display products
+function displayProducts(products) {
+  const container = document.getElementById("products");
+  container.innerHTML = "";
+
+  if (products.length === 0) {
+    container.innerHTML = "<p style='text-align:center;'>No products found</p>";
+    return;
+  }
+
+  products.forEach(p => {
+    container.innerHTML += `
+      <div class="card">
+
+        <img 
+          src="http://localhost:5000/uploads/${p.imageUrl}" 
+          alt="product image"
+          onerror="this.src='https://via.placeholder.com/300x180?text=No+Image'"
+        >
+
+        <h3>${p.name}</h3>
+        <span class="badge">${p.category}</span>
+        <p class="price">₹${p.fee}</p>
+
+        <p style="font-size:13px;color:#6b7280;">
+          Seller: ${p.sellerEmail}
+        </p>
+
+        <a
+          href="mailto:${p.sellerEmail}"
+          class="btn-outline"
+          style="display:inline-block;margin-top:12px;"
+        >
+          Contact Seller
+        </a>
+
+        <div style="margin-top:12px;">
+          <button class="btn" onclick="addToWishlist('${p._id}')">
+            Add to Wishlist
+          </button>
+        </div>
+
+      </div>
+    `;
+  });
+}
+
+// Filter products
+function filterProducts() {
+  const keyword = document.getElementById("searchInput").value.toLowerCase();
+  const filtered = allProducts.filter(p =>
+    p.category.toLowerCase().includes(keyword)
+  );
+  displayProducts(filtered);
+}
+
+async function addToWishlist(productId) {
+  const userEmail = localStorage.getItem("userEmail");
+  if (!userEmail) {
+    alert("Please login first");
+    window.location.href = "login.html";
+    return;
+  }
+
+  try {
+    const res = await fetch("http://localhost:5000/wishlist", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ productId, userEmail })
+    });
+
+    if (res.ok) {
+      alert("Added to wishlist");
+    } else {
+      const err = await res.json().catch(() => ({}));
+      alert(err.message || "Failed to add");
+    }
+  } catch (err) {
+    console.error(err);
+    alert("Server error");
+  }
+}
+
+loadProducts();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Register | Student OLX</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+  <div class="logo">Student OLX</div>
+  <div class="nav-right">
+    <a href="index.html">Home</a>
+    <a href="login.html">Login</a>
+  </div>
+</div>
+
+<!-- REGISTER CARD -->
+<div class="auth-container">
+  <div class="auth-card">
+
+    <h2>Create Account</h2>
+    <p class="auth-sub">Join your college marketplace</p>
+
+    <!-- IMPORTANT: inputs are stacked -->
+    <input type="email" id="email" placeholder="Enter Email">
+    <input type="password" id="password" placeholder="Enter Password (min 6 chars)">
+
+    <button onclick="register()">Register</button>
+
+    <div class="auth-footer">
+      Already have an account?
+      <a href="login.html">Login</a>
+    </div>
+
+  </div>
+</div>
+
+<script type="module" src="js/auth.js"></script>
+</body>
+</html>
